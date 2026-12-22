@@ -4,7 +4,7 @@
   document.documentElement.classList.add('js-ready');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-  const ic = id => '<svg><use href="#' + id + '"/></svg>';
+  const ic = id => '<svg><use href="icons.svg#' + id + '"/></svg>';
   const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
   /* ---- Contact details from config ---- */
@@ -38,24 +38,22 @@
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.12, rootMargin:'0px 0px -30px 0px'});
   $$('.reveal').forEach(el => io.observe(el));
 
-  /* ---- Service circle: chips orbit slowly; pause on hover/focus ---- */
+  /* ---- Service circle: chips orbit slowly; pause on hover/focus or off screen ---- */
   const orbit = $('#orbit');
   if (orbit){
     const chips = [...orbit.querySelectorAll('.float-chip')];
-    let ang = -90, paused = false, last = performance.now();
+    let ang = -90, r = 0, paused = false, visible = true, last = performance.now();
     const place = () => chips.forEach((c, i) => {
       const a = (ang + i * 360 / chips.length) * Math.PI / 180;
-      c.style.left = (50 + 47 * Math.cos(a)) + '%';
-      c.style.top = (50 + 47 * Math.sin(a)) + '%';
+      c.style.transform = 'translate(-50%,-50%) translate(' + (r * Math.cos(a)).toFixed(2) + 'px,' + (r * Math.sin(a)).toFixed(2) + 'px)';
     });
-    place();
-    orbit.addEventListener('mouseenter', () => paused = true);
-    orbit.addEventListener('mouseleave', () => paused = false);
-    orbit.addEventListener('focusin', () => paused = true);
-    orbit.addEventListener('focusout', () => paused = false);
+    new ResizeObserver(() => { r = orbit.clientWidth * .47; place(); }).observe(orbit);
+    new IntersectionObserver(es => { visible = es[es.length - 1].isIntersecting; }).observe(orbit);
+    ['mouseenter','focusin'].forEach(e => orbit.addEventListener(e, () => paused = true));
+    ['mouseleave','focusout'].forEach(e => orbit.addEventListener(e, () => paused = false));
     if (!reduce) (function tick(t){
       const dt = Math.min(t - last, 100); last = t;
-      if (!paused && !document.hidden){ ang += dt * 360 / 70000; place(); }
+      if (!paused && visible){ ang += dt * 360 / 70000; place(); }
       requestAnimationFrame(tick);
     })(last);
   }
@@ -67,7 +65,7 @@
     {k:'santarosa', n:'Santa Rosa', d:'M170 60 L300 60 L300 330 L246 334 L200 324 L156 298 L170 262 Z', lx:235, ly:170,
       towns:{'Milton':['32570','32583'],'Pace':['32571'],'Gulf Breeze':['32561','32563'],'Navarre':['32566'],'Jay':['32565'],'Bagdad':['32530']}},
     {k:'okaloosa', n:'Okaloosa', d:'M300 60 L440 60 L440 326 L372 336 L300 330 Z', lx:370, ly:220,
-      towns:{'Crestview':['32536','32539'],'Fort Walton Beach':['32547','32548'],'Destin':['32541'],'Niceville':['32578'],'Mary Esther':['32569'],'Valparaiso':['32580'],'Baker':['32531'],'Shalimar':['32579']}},
+      towns:{'Crestview':['32536','32539'],'Fort Walton Beach':['32547','32548'],'Destin':['32541'],'Niceville':['32578'],'Mary Esther':['32569'],'Valparaiso':['32580'],'Baker':['32531'],'Shalimar':['32579'],'Holt':['32564'],'Laurel Hill':['32567']}},
     {k:'walton', n:'Walton', d:'M440 60 L590 60 L590 150 L566 158 L566 326 L500 332 L440 326 Z', lx:503, ly:220,
       towns:{'DeFuniak Springs':['32433','32435'],'Santa Rosa Beach':['32459'],'Miramar Beach':['32550'],'Freeport':['32439'],'Inlet Beach':['32461'],'Paxton':['32538']}}
   ];
@@ -97,10 +95,10 @@
     e.preventDefault();
     const q = $('#areaInput').value.trim().toLowerCase(), r = $('#areaResult');
     if (!q) return;
-    let hit = null;
+    const county = COUNTIES.find(c => q.replace(/ county$/, '') === c.n.toLowerCase());
+    let hit = county ? {c:county, t:county.n + ' County'} : null;
     COUNTIES.forEach(c => Object.entries(c.towns).forEach(([t, z]) => { if (!hit && (t.toLowerCase() === q || z.includes(q) || (q.length > 3 && t.toLowerCase().startsWith(q)))) hit = {c, t}; }));
-    if (!hit){ const c = COUNTIES.find(c => q.includes(c.n.toLowerCase())); if (c) hit = {c, t:c.n + ' County'}; }
-    if (hit){ r.className = 'mini-result yes'; r.textContent = '✓ Yes, ' + hit.t + ' is in our service area (' + hit.c.n + ' County).'; highlight(hit.c.k); }
+    if (hit){ r.className = 'mini-result yes'; r.textContent = '✓ Yes, ' + hit.t + ' is in our service area' + (county ? '.' : ' (' + hit.c.n + ' County).'); highlight(hit.c.k); }
     else { r.className = 'mini-result maybe'; r.textContent = 'That may be outside our area. Contact us and we’ll let you know.'; highlight(null); }
   });
 
@@ -122,6 +120,8 @@
       return res.ok;
     } catch (e) { return false; }
   }
+  const SEND_ERROR = (C.formEndpoint ? 'We couldn’t send that just now. Please try again, or email us at ' : 'Our online form isn’t ready yet, so nothing was sent. Please email us at ') +
+    '<a href="mailto:' + C.email + '">' + C.email + '</a>.';
   const validEmail = v => /^\S+@\S+\.\S+$/.test(v);
 
   const cf = $('#contactForm');
@@ -137,7 +137,7 @@
     const ok2 = await send('contact', data);
     btn.disabled = false;
     if (ok2) cf.classList.add('sent');
-    else cf.querySelector('.form-error').classList.add('show');
+    else { const er = cf.querySelector('.form-error'); er.innerHTML = SEND_ERROR; er.classList.add('show'); }
   });
 
   /* ================= GUIDED FLOW ================= */
@@ -147,7 +147,7 @@
     situ:[['Coming home from the hospital','Coming home from the hospital or surgery','i-hospital'],['Wound care','A wound that needs care','i-bandage'],['IV therapy','IV medication at home','i-drop'],['Ongoing health condition','Managing an ongoing condition','i-steth'],['Help with daily living','Help bathing, dressing, moving','i-hand'],['Complex care','Complex or pediatric nursing care','i-clipboard'],['Companionship','Companionship and help at home','i-heart'],['Not sure','Not sure yet','i-info']],
     county:[['Escambia','Escambia County','i-pin'],['Santa Rosa','Santa Rosa County','i-pin'],['Okaloosa','Okaloosa County','i-pin'],['Walton','Walton County','i-pin'],['Other','Somewhere else','i-map']],
     refRole:[['Physician / medical office','Physician or medical office','i-steth'],['Hospital / discharge planning','Hospital or discharge planning','i-building'],['Case manager / social worker','Case manager or social worker','i-users'],['Other provider','Other healthcare provider','i-hospital']],
-    jobRole:[['RN','Registered Nurse (RN)','i-steth'],['LPN','Licensed Practical Nurse (LPN)','i-hospital'],['Pediatric / PDN nurse','Pediatric or private duty nurse','i-clipboard'],['HHA / CNA','Home Health Aide / CNA','i-hand'],['Office','Office or intake','i-briefcase'],['Other','Other role','i-user']],
+    jobRole:[['RN','Registered Nurse (RN)','i-steth'],['LPN','Licensed Practical Nurse (LPN)','i-hospital'],['Pediatric / PDN nurse','Pediatric or private duty nurse','i-clipboard'],['HHA / CNA','Home Health Aide (HHA) or Certified Nursing Assistant (CNA)','i-hand'],['Office','Office or intake','i-briefcase'],['Other','Other role','i-user']],
     topic:[['Insurance / payer','Insurance or payer partnership','i-dollar'],['Healthcare partnership','Healthcare partnership','i-network'],['Business inquiry','Vendor or business inquiry','i-building'],['Other','Something else','i-chat']]
   };
   const PENDING_NOTE = '<span class="if-pending">We’re completing AHCA licensure now. Reach out today and we’ll help you plan ahead.</span>';
@@ -156,7 +156,7 @@
       {id:'who', type:'single', opts:'who', q:'Who is the care for?', sub:'We’ll tailor everything to them.'},
       {id:'situ', type:'multi', opts:'situ', q:'What’s going on?', sub:'Choose all that apply.'},
       {id:'county', type:'single', opts:'county', q:'Where would care be needed?', sub:'We serve four Northwest Florida counties.'},
-      {type:'form', fields:['name','phone','email','source','comments'], q:'How can we reach you?', sub:'A member of our team will reach out to talk through your options, including new patient admissions.', btn:'Send'}],
+      {type:'form', fields:['name','phone','email','source','comments'], q:'How can we reach you?', sub:'A member of our team will reach out to talk through your options.', btn:'Send'}],
       done:{pending:['We’ll reach out to answer your questions.','We’ll explain your care and coverage options.','We’ll contact you as soon as we’re licensed to begin care.'],
             open:['A member of our team will contact you shortly.','We’ll talk through care, coverage, and next steps.','Then we’ll coordinate with your doctor to begin care.']}},
     referral:{label:'Become a referral partner', steps:[
@@ -168,9 +168,9 @@
     career:{label:'Apply to join our team', steps:[
       {id:'role', type:'single', opts:'jobRole', q:'What role are you interested in?', sub:'We’re building our founding team.'},
       {id:'county', type:'multi', opts:'county', q:'Where would you like to work?', sub:'Choose all that apply.'},
-      {type:'form', fields:['name','phone','email','note','resume','comments'], q:'How can we reach you?', sub:'Attach your résumé if you have one ready. It’s optional.', btn:'Apply'}],
-      done:{pending:['We’ll review your information.','We’ll reach out to set up a conversation.','You’ll be among the first we consider as we hire.'],
-            open:['We’ll review your information.','We’ll reach out to set up a conversation.','Interviews move quickly.']}},
+      {type:'form', fields:['name','phone','email','note','resume','comments'], q:'How can we reach you?', sub:'A résumé is helpful but optional.', btn:'Apply'}],
+      done:{pending:['We’ll review your information.','We’ll reach out to set up a conversation.','We’ll keep you posted as we hire.'],
+            open:['We’ll review your information.','We’ll reach out to set up a conversation.','If it looks like a fit, we’ll set up an interview.']}},
     partner:{label:'Contact us', steps:[
       {id:'topic', type:'single', opts:'topic', q:'What would you like to discuss?', sub:'We’ll route you to the right person.'},
       {type:'form', fields:['name','org','email','message'], q:'Tell us a bit more', sub:'Our Director of Operations will review your message.', btn:'Send'}],
@@ -188,7 +188,8 @@
     resume:{label:'Résumé', type:'file', req:false}
   };
   const flow = $('#flow'), body = $('#flowBody'), prog = $('#flowProgress'), back = $('#flowBack'), next = $('#flowNext'), foot = $('#flowFoot');
-  let st = {path:null, i:0, data:{}, direct:false}, lastFocus = null, sending = false;
+  const fresh = () => ({path:null, i:0, data:{}, direct:false, file:null});
+  let st = fresh(), lastFocus = null, sending = false;
   const AUD = {id:'audience', type:'single', opts:'audience', q:'How can we help?', sub:'Choose what fits you best.', stack:true};
   const steps = () => [AUD].concat(st.path ? PATHS[st.path].steps : []).concat(st.path ? [{type:'done'}] : []);
   const valid = s => s.type === 'single' ? !!st.data[s.id] : s.type === 'multi' ? (st.data[s.id] || []).length > 0 : true;
@@ -219,9 +220,9 @@
           : '<input id="ff-' + k + '" data-f="' + k + '" type="' + f.type + '" autocomplete="' + f.ac + '" value="' + esc(v) + '">') + '</div>';
       });
       h += '<div class="hp" aria-hidden="true"><label for="ff-hp">Website</label><input id="ff-hp" tabindex="-1" autocomplete="off"></div>';
-      h += '<div class="form-error" id="ffErr">We couldn\u2019t send that just now. Please try again, or email us at <a href="mailto:' + C.email + '">' + C.email + '</a>.</div>';
+      h += '<div class="form-error" id="ffErr" role="alert">' + SEND_ERROR + '</div>';
       h += '<p class="privacy-note" id="ffHint">' + ic('i-info') + '<span>A phone number or email is fine, whichever you prefer.</span></p>';
-      h += '<p class="privacy-note">' + ic('i-lock') + '<span>Private and secure. Please don’t include medical details here. ' + PENDING_NOTE + '</span></p>';
+      h += '<p class="privacy-note">' + ic('i-lock') + '<span>Please don’t include medical details here. ' + PENDING_NOTE + '</span></p>';
     } else {
       const first = (st.data.f_name || '').split(' ')[0], D = PATHS[st.path].done;
       const list = arr => '<ol class="next-list">' + arr.map((d, j) => '<li><i>' + (j + 1) + '</i><span>' + d + '</span></li>').join('') + '</ol>';
@@ -305,7 +306,7 @@
   function open(path){
     lastFocus = document.activeElement;
     const cur = steps()[st.i];
-    if (!st.path || (cur && cur.type === 'done') || (path && path !== st.path)) st = {path:null, i:0, data:{}, direct:false, file:null};
+    if (!st.path || (cur && cur.type === 'done') || (path && path !== st.path)) st = fresh();
     if (path){ st.path = path; st.data.audience = path; st.i = Math.max(st.i, 1); st.direct = true; }
     render();
     flow.classList.add('open'); flow.setAttribute('aria-hidden', 'false');
@@ -317,7 +318,7 @@
     flow.classList.remove('open'); flow.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('locked');
     const cur = steps()[st.i];
-    if (cur && cur.type === 'done') st = {path:null, i:0, data:{}, direct:false, file:null};
+    if (cur && cur.type === 'done') st = fresh();
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
   $$('[data-open]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); open(b.dataset.open); }));
