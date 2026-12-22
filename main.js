@@ -60,21 +60,17 @@
 
   /* ---- Map ---- */
   const COUNTIES = [
-    {k:'escambia', n:'Escambia', d:'M40 60 L170 60 L170 262 L156 298 L120 322 L66 334 L52 300 L64 240 L48 160 Z', lx:108, ly:170,
-      towns:{'Pensacola':['32501','32502','32503','32504','32505','32506','32507','32514','32526','32534'],'Cantonment':['32533'],'Molino':['32577'],'Century':['32535'],'Perdido Key':['32507'],'Walnut Hill':['32568'],'McDavid':['32568']}},
-    {k:'santarosa', n:'Santa Rosa', d:'M170 60 L300 60 L300 330 L246 334 L200 324 L156 298 L170 262 Z', lx:235, ly:170,
-      towns:{'Milton':['32570','32583'],'Pace':['32571'],'Gulf Breeze':['32561','32563'],'Navarre':['32566'],'Jay':['32565'],'Bagdad':['32530']}},
-    {k:'okaloosa', n:'Okaloosa', d:'M300 60 L440 60 L440 326 L372 336 L300 330 Z', lx:370, ly:220,
-      towns:{'Crestview':['32536','32539'],'Fort Walton Beach':['32547','32548'],'Destin':['32541'],'Niceville':['32578'],'Mary Esther':['32569'],'Valparaiso':['32580'],'Baker':['32531'],'Shalimar':['32579'],'Holt':['32564'],'Laurel Hill':['32567']}},
-    {k:'walton', n:'Walton', d:'M440 60 L590 60 L590 150 L566 158 L566 326 L500 332 L440 326 Z', lx:503, ly:220,
-      towns:{'DeFuniak Springs':['32433','32435'],'Santa Rosa Beach':['32459'],'Miramar Beach':['32550'],'Freeport':['32439'],'Inlet Beach':['32461'],'Paxton':['32538']}}
+    {k:'escambia', n:'Escambia', d:'M40 60 L170 60 L170 262 L156 298 L120 322 L66 334 L52 300 L64 240 L48 160 Z', lx:108, ly:170},
+    {k:'santarosa', n:'Santa Rosa', d:'M170 60 L300 60 L300 330 L246 334 L200 324 L156 298 L170 262 Z', lx:235, ly:170},
+    {k:'okaloosa', n:'Okaloosa', d:'M300 60 L440 60 L440 326 L372 336 L300 330 Z', lx:370, ly:220},
+    {k:'walton', n:'Walton', d:'M440 60 L590 60 L590 150 L566 158 L566 326 L500 332 L440 326 Z', lx:503, ly:220}
   ];
   const CITIES = [['Pensacola',150,292,1],['Milton',228,236],['Gulf Breeze',196,318,0,'end'],['Navarre',262,322],['Crestview',366,128],['Fort Walton Beach',318,312],['Destin',398,326],['DeFuniak Springs',515,118],['Santa Rosa Beach',508,318]];
   function mapSVG(){
-    let s = '<svg viewBox="0 0 800 420" role="img" aria-label="Map of Northwest Florida showing Escambia, Santa Rosa, Okaloosa, and Walton Counties">';
+    let s = '<svg viewBox="0 0 800 420" role="img" aria-label="Map of Northwest Florida showing the Ashram office in Pensacola">';
     s += '<rect width="800" height="60" fill="#EDE4D7"/><line x1="0" y1="60" x2="800" y2="60" stroke="#17426E" stroke-opacity=".35" stroke-width="2" stroke-dasharray="6 6"/><text x="400" y="40" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="700" letter-spacing="3" fill="#17426E" opacity=".5">FLORIDA\u2013ALABAMA STATE LINE</text>';
     s += '<path d="M0 340 C60 336 100 344 160 336 C230 330 300 342 380 340 C460 338 520 334 600 332 C680 330 740 316 800 300 L800 420 L0 420 Z" fill="#CFE6EC"/>';
-    s += '<path d="M590 60 L760 60 L760 150 L590 150 Z M566 158 L590 150 L760 150 L800 290 L720 326 L566 326 Z" fill="#E8DFD2" stroke="#fff" stroke-width="3"/>';
+    s += '<path d="M590 60 L760 60 L760 150 L590 150 Z M566 158 L590 150 L760 150 L800 290 L720 326 L566 326 Z" fill="#BFE3DF" stroke="#fff" stroke-width="3"/>';
     COUNTIES.forEach(c => { s += '<path class="county" data-k="' + c.k + '" d="' + c.d + '"><title>' + c.n + ' County</title></path>'; });
     s += '<ellipse cx="182" cy="314" rx="34" ry="11" fill="#CFE6EC" transform="rotate(-12 182 314)"/><ellipse cx="452" cy="312" rx="66" ry="10" fill="#CFE6EC"/>';
     s += '<path d="M60 352 C200 347 400 350 570 342" fill="none" stroke="#F3E6D2" stroke-width="4" stroke-linecap="round"/>';
@@ -85,22 +81,10 @@
                           : '<text class="city-label" x="' + (c[1] + 9) + '" y="' + (c[2] - 7) + '">' + c[0] + '</text>';
     });
     s += '<text x="40" y="398" font-family="Newsreader,serif" font-style="italic" font-size="20" fill="#17426E" opacity=".5">Gulf of Mexico</text></svg>';
-    s += '<div class="map-legend"><span><i style="background:#2A9D96"></i>Our service area</span><span><i style="background:#E8742A"></i>Pensacola office</span></div>';
+    s += '<div class="map-legend"><span><i style="background:#E8742A"></i>Pensacola office</span></div>';
     return s;
   }
   $$('[data-map]').forEach(el => { el.innerHTML = mapSVG(); });
-  function highlight(k){ $$('.county, .county-label').forEach(p => p.classList.toggle('on', p.dataset.k === k)); }
-  const areaForm = $('#areaForm');
-  if (areaForm) areaForm.addEventListener('submit', e => {
-    e.preventDefault();
-    const q = $('#areaInput').value.trim().toLowerCase(), r = $('#areaResult');
-    if (!q) return;
-    const county = COUNTIES.find(c => q.replace(/ county$/, '') === c.n.toLowerCase());
-    let hit = county ? {c:county, t:county.n + ' County'} : null;
-    COUNTIES.forEach(c => Object.entries(c.towns).forEach(([t, z]) => { if (!hit && (t.toLowerCase() === q || z.includes(q) || (q.length > 3 && t.toLowerCase().startsWith(q)))) hit = {c, t}; }));
-    if (hit){ r.className = 'mini-result yes'; r.textContent = '✓ Yes, ' + hit.t + ' is in our service area' + (county ? '.' : ' (' + hit.c.n + ' County).'); highlight(hit.c.k); }
-    else { r.className = 'mini-result maybe'; r.textContent = 'That may be outside our area. Contact us and we’ll let you know.'; highlight(null); }
-  });
 
   /* ---- Form sending ---- */
   async function send(kind, data, file){
@@ -142,39 +126,22 @@
 
   /* ================= GUIDED FLOW ================= */
   const OPTS = {
-    audience:[['family','Care for me or a loved one','i-home','Patients and families'],['referral','I’m a healthcare provider','i-steth','Physician, hospital, case manager, social worker'],['career','I’m looking for a job','i-briefcase','Nurses, aides, and office roles'],['partner','Insurance or business inquiry','i-dollar','Payers, partners, vendors']],
-    who:[['Myself','Myself','i-user'],['My parent','My parent','i-users'],['My spouse or partner','My spouse or partner','i-heart'],['My child','My child','i-sun'],['Someone else','Someone else','i-home']],
-    situ:[['Coming home from the hospital','Coming home from the hospital or surgery','i-hospital'],['Wound care','A wound that needs care','i-bandage'],['IV therapy','IV medication at home','i-drop'],['Ongoing health condition','Managing an ongoing condition','i-steth'],['Help with daily living','Help bathing, dressing, moving','i-hand'],['Complex care','Complex or pediatric nursing care','i-clipboard'],['Companionship','Companionship and help at home','i-heart'],['Not sure','Not sure yet','i-info']],
-    county:[['Escambia','Escambia County','i-pin'],['Santa Rosa','Santa Rosa County','i-pin'],['Okaloosa','Okaloosa County','i-pin'],['Walton','Walton County','i-pin'],['Other','Somewhere else','i-map']],
-    refRole:[['Physician / medical office','Physician or medical office','i-steth'],['Hospital / discharge planning','Hospital or discharge planning','i-building'],['Case manager / social worker','Case manager or social worker','i-users'],['Other provider','Other healthcare provider','i-hospital']],
-    jobRole:[['RN','Registered Nurse (RN)','i-steth'],['LPN','Licensed Practical Nurse (LPN)','i-hospital'],['Pediatric / PDN nurse','Pediatric or private duty nurse','i-clipboard'],['HHA / CNA','Home Health Aide (HHA) or Certified Nursing Assistant (CNA)','i-hand'],['Office','Office or intake','i-briefcase'],['Other','Other role','i-user']],
-    topic:[['Insurance / payer','Insurance or payer partnership','i-dollar'],['Healthcare partnership','Healthcare partnership','i-network'],['Business inquiry','Vendor or business inquiry','i-building'],['Other','Something else','i-chat']]
+    audience:[['updates','Tell me when you open','i-mail','We’ll email you once we’re licensed'],['career','I’m looking for a job','i-briefcase','Nurses, aides, and office roles'],['partner','Business or community inquiry','i-building','Vendors, partners, community groups']],
+    jobRole:[['RN','Registered Nurse (RN)','i-steth'],['LPN','Licensed Practical Nurse (LPN)','i-hospital'],['HHA / CNA','Home Health Aide (HHA) or Certified Nursing Assistant (CNA)','i-hand'],['Office','Office or administration','i-briefcase'],['Other','Other role','i-user']],
+    topic:[['Business inquiry','Vendor or business inquiry','i-building'],['Community','Community partnership','i-network'],['Other','Something else','i-chat']]
   };
-  const PENDING_NOTE = '<span class="if-pending">We’re completing AHCA licensure now. Reach out today and we’ll help you plan ahead.</span>';
   const PATHS = {
-    family:{label:'Talk with our team', steps:[
-      {id:'who', type:'single', opts:'who', q:'Who is the care for?', sub:'We’ll tailor everything to them.'},
-      {id:'situ', type:'multi', opts:'situ', q:'What’s going on?', sub:'Choose all that apply.'},
-      {id:'county', type:'single', opts:'county', q:'Where would care be needed?', sub:'We serve four Northwest Florida counties.'},
-      {type:'form', fields:['name','phone','email','source','comments'], q:'How can we reach you?', sub:'A member of our team will reach out to talk through your options.', btn:'Send'}],
-      done:{pending:['We’ll reach out to answer your questions.','We’ll explain your care and coverage options.','We’ll contact you as soon as we’re licensed to begin care.'],
-            open:['A member of our team will contact you shortly.','We’ll talk through care, coverage, and next steps.','Then we’ll coordinate with your doctor to begin care.']}},
-    referral:{label:'Become a referral partner', steps:[
-      {id:'role', type:'single', opts:'refRole', q:'What best describes you?', sub:'So we send the right information.'},
-      {id:'county', type:'multi', opts:'county', q:'Where are your patients?', sub:'Choose all that apply.'},
-      {type:'form', fields:['name','org','email','phone','comments'], q:'How can we reach you?', sub:'We’ll introduce our team and our referral process.', btn:'Send'}],
-      done:{pending:['We’ll reach out to introduce our team.','We’ll share our services and referral process.','We’ll let you know the day we begin accepting referrals.'],
-            open:['Our intake team will contact you shortly.','We’ll share our referral process and contacts.','Send your first referral anytime.']}},
+    updates:{label:'Get opening updates', steps:[
+      {type:'form', fields:['name','email','phone','source','comments'], q:'Where can we reach you?', sub:'We’ll write to you once we’re licensed and open.', btn:'Send'}],
+      done:['We’ll use your details to send you opening news.','We’ll contact you once our state license is approved.']},
     career:{label:'Apply to join our team', steps:[
       {id:'role', type:'single', opts:'jobRole', q:'What role are you interested in?', sub:'We’re building our founding team.'},
-      {id:'county', type:'multi', opts:'county', q:'Where would you like to work?', sub:'Choose all that apply.'},
       {type:'form', fields:['name','phone','email','note','resume','comments'], q:'How can we reach you?', sub:'A résumé is helpful but optional.', btn:'Apply'}],
-      done:{pending:['We’ll review your information.','We’ll reach out to set up a conversation.','We’ll keep you posted as we hire.'],
-            open:['We’ll review your information.','We’ll reach out to set up a conversation.','If it looks like a fit, we’ll set up an interview.']}},
+      done:['We’ll review your information.','We’ll reach out to set up a conversation.','We’ll keep you posted as we hire.']},
     partner:{label:'Contact us', steps:[
       {id:'topic', type:'single', opts:'topic', q:'What would you like to discuss?', sub:'We’ll route you to the right person.'},
       {type:'form', fields:['name','org','email','message'], q:'Tell us a bit more', sub:'Our Director of Operations will review your message.', btn:'Send'}],
-      done:{pending:['We’ll review your message.','We’ll respond by email.'], open:['We’ll review your message.','We’ll respond by email.']}}
+      done:['We’ll review your message.','We’ll respond by email.']}
   };
   const FIELDS = {
     name:{label:'Full name', type:'text', ac:'name', req:true},
@@ -184,7 +151,7 @@
     note:{label:'License or certification', type:'text', ac:'off', req:false},
     message:{label:'Message or comments', type:'textarea', req:false},
     comments:{label:'Comments', type:'textarea', req:false},
-    source:{label:'How did you hear about us?', type:'select', req:false, opts:['Hospital or discharge planner','Physician’s office','Case manager or social worker','Family or friend','Google search','Social media','Insurance company','Other']},
+    source:{label:'How did you hear about us?', type:'select', req:false, opts:['Friend or family','Google search','Social media','Community event','Other']},
     resume:{label:'Résumé', type:'file', req:false}
   };
   const flow = $('#flow'), body = $('#flowBody'), prog = $('#flowProgress'), back = $('#flowBack'), next = $('#flowNext'), foot = $('#flowFoot');
@@ -222,13 +189,13 @@
       h += '<div class="hp" aria-hidden="true"><label for="ff-hp">Website</label><input id="ff-hp" tabindex="-1" autocomplete="off"></div>';
       h += '<div class="form-error" id="ffErr" role="alert">' + SEND_ERROR + '</div>';
       h += '<p class="privacy-note" id="ffHint">' + ic('i-info') + '<span>A phone number or email is fine, whichever you prefer.</span></p>';
-      h += '<p class="privacy-note">' + ic('i-lock') + '<span>Please don’t include medical details here. ' + PENDING_NOTE + '</span></p>';
+      h += '<p class="privacy-note">' + ic('i-lock') + '<span>Please don’t include medical details here. We aren’t accepting patients or referrals yet.</span></p>';
     } else {
-      const first = (st.data.f_name || '').split(' ')[0], D = PATHS[st.path].done;
+      const first = (st.data.f_name || '').split(' ')[0];
       const list = arr => '<ol class="next-list">' + arr.map((d, j) => '<li><i>' + (j + 1) + '</i><span>' + d + '</span></li>').join('') + '</ol>';
       h += '<div class="done-wrap"><div class="done-check">' + ic('i-check') + '</div><h2>Thank you' + (first ? ', ' + esc(first) : '') + '</h2>' +
         '<p class="q-sub" style="margin:6px auto 0">Here’s what happens next:</p>' +
-        '<div class="if-pending">' + list(D.pending) + '</div><div class="if-open">' + list(D.open) + '</div>' +
+        list(PATHS[st.path].done) +
         '<p class="q-sub" style="margin-top:22px;font-size:15px">Questions? Email <a href="mailto:' + C.email + '">' + C.email + '</a>' +
         (C.phone ? ' or call <a href="' + tel(C.phone) + '">' + C.phone + '</a>' : '') + '.</p>' +
         '<button class="btn btn-primary" id="flowDone">Done</button></div>';
@@ -333,9 +300,6 @@
       else if (!e.shiftKey && document.activeElement === f[f.length - 1]){ e.preventDefault(); f[0].focus(); }
     }
   });
-  // Services page: open the service named in the link (#wound etc.)
-  const tgt = location.hash && document.getElementById(location.hash.slice(1));
-  if (tgt && tgt.tagName === 'DETAILS'){ $$('details.svc').forEach(d => d.open = d === tgt); tgt.classList.add('in'); }
-  // Deep link: page.html#start opens the family flow
-  if (location.hash === '#start') open('family');
+  // Deep link: page.html#start opens the updates form
+  if (location.hash === '#start') open('updates');
 })();

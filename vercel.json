@@ -1,0 +1,6 @@
+{
+  "redirects": [
+    { "source": "/services.html", "destination": "/", "permanent": false },
+    { "source": "/referrals.html", "destination": "/", "permanent": false }
+  ]
+}

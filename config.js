@@ -3,10 +3,9 @@
    for launch-day changes.
    ========================================================= */
 window.ASHRAM = {
-  // Flip to true the day AHCA licensure is granted.
-  // Removes every "pending" banner, switches buttons from
-  // "Request information" to "Request care", and shows
-  // launch-only sections.
+  // PRE-LICENSE SITE. Keep this false here. When the AHCA license is
+  // granted, publish the full site (branch wording-design-cleanup)
+  // instead of flipping this switch: this version has no service pages.
   licensed: false,
 
   // Flip to true the day Joint Commission accreditation is granted.

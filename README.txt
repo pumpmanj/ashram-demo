@@ -1,15 +1,14 @@
-ASHRAM HOME HEALTHCARE — WEBSITE
-================================
+ASHRAM HOME HEALTHCARE — WEBSITE (PRE-LICENSE VERSION)
+======================================================
 
 Upload ALL files in this folder to the GitHub repo (replacing the old index.html).
 Vercel will redeploy automatically. index.html is the home page.
 
 Settings live in config.js. The header, footer and pop-up form markup is
-repeated in each .html page, so change it in all seven.
+repeated in each .html page, so change it in all five.
 
 FILES
-  index.html, services.html, about.html, referrals.html, careers.html,
-  contact.html, privacy.html  ... the pages
+  index.html, about.html, careers.html, contact.html, privacy.html  ... the pages
   styles.css   ... design
   main.js      ... interactive features (forms, map, guided steps)
   icons.svg    ... logo and icons, shared by every page
@@ -22,11 +21,10 @@ LAUNCH-DAY CHECKLIST (all in config.js)
   2. Forms delivering?       Create a free form at formspree.io, paste its URL
                              into  formEndpoint: "https://formspree.io/f/..."
                              (until then, forms ask visitors to email instead)
-  3. AHCA license granted?   Change  licensed: false  ->  licensed: true
-                             -> removes the "Pending AHCA Licensure" notices,
-                                switches wording to "taking patients", and shows
-                                the "Ask for Ashram by name" section.
-                                "Pending Joint Commission Accreditation" STAYS up.
+  3. AHCA license granted?   Publish the full site from the branch
+                             wording-design-cleanup. Do not flip  licensed  here:
+                             this version leaves out services, referrals, coverage
+                             and the service area on purpose (s. 408.812, F.S.).
                              Florida also requires the license number in
                              advertising (s. 400.464), so add it to the footer.
   3b. Joint Commission       Change  accredited: false  ->  accredited: true
