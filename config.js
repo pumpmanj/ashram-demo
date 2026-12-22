@@ -21,14 +21,14 @@ window.ASHRAM = {
 
   // Where form submissions are sent. Create a free form at
   // formspree.io and paste its endpoint here, e.g.
-  // "https://formspree.io/f/abcdwxyz". Until then, forms show
-  // a thank-you message but nothing is sent.
+  // "https://formspree.io/f/abcdwxyz". Until then, nothing is sent and
+  // forms ask visitors to email us instead.
   formEndpoint: "",
 
   // Résumé upload on the Careers application. Needs a Formspree plan
   // that includes file uploads (Personal or higher). On the free plan,
   // set this to false and applicants are asked to email their résumé.
-  resumeUploads: true
+  resumeUploads: false
 };
 (function (c, d) {
   var h = d.documentElement;

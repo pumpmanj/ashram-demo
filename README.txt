@@ -21,7 +21,7 @@ LAUNCH-DAY CHECKLIST (all in config.js)
                              -> call buttons appear everywhere automatically
   2. Forms delivering?       Create a free form at formspree.io, paste its URL
                              into  formEndpoint: "https://formspree.io/f/..."
-                             (until then, forms say "thank you" but send nothing)
+                             (until then, forms ask visitors to email instead)
   3. AHCA license granted?   Change  licensed: false  ->  licensed: true
                              -> removes the "Pending AHCA Licensure" notices,
                                 switches wording to "taking patients", and shows

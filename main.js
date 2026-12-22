@@ -106,7 +106,7 @@
 
   /* ---- Form sending ---- */
   async function send(kind, data, file){
-    if (!C.formEndpoint) { console.info('[Ashram] formEndpoint not set in config.js. Submission not sent:', kind, data, file ? file.name : ''); return true; }
+    if (!C.formEndpoint) { console.info('[Ashram] formEndpoint not set in config.js. Submission not sent:', kind, data, file ? file.name : ''); return false; }
     try {
       const payload = Object.assign({_form:kind, _page:location.pathname}, data);
       let opts;
