@@ -180,6 +180,18 @@ p{margin:0;text-wrap:pretty}
 .choice-band h2{max-width:780px;margin:0 auto}
 .choice-band p{max-width:620px;margin:16px auto 0;color:rgba(255,255,255,.88);font-size:18px}
 
+/* Trust promises */
+.promise{background:var(--teal-600);color:#fff}
+.promise-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(36px,6vw,88px);align-items:center}
+.promise h2{font-size:clamp(38px,4.8vw,64px)}
+.promise .lede{color:#fff;max-width:480px;margin-top:22px}
+.promise-list{list-style:none;margin:0;padding:0}
+.promise-list li{padding:24px 0;border-top:1px solid rgba(255,255,255,.35)}
+.promise-list li:last-child{border-bottom:1px solid rgba(255,255,255,.35)}
+.promise-list h3{font-size:clamp(24px,2.2vw,29px)}
+.promise-list p{margin-top:6px;font-size:17px}
+@media (max-width:900px){.promise-grid{grid-template-columns:1fr}}
+
 /* Area + map */
 .area{display:grid;grid-template-columns:.85fr 1.15fr;gap:clamp(32px,5vw,64px);align-items:center}
 .hero-grid>*,.area>*,.cost>*,.two-col>*,.contact-grid>*,.sits>*,.why>*,.steps>*{min-width:0}
