@@ -17,7 +17,7 @@ window.ASHRAM = {
   // Fill in when ready — call buttons appear automatically.
   phone: "",          // e.g. "(850) 555-0123"
   fax: "",            // e.g. "(850) 555-0124"
-  email: "Ashramhhc@outlook.com",
+  email: "info@ashramhomecare.com",
 
   // Where form submissions are sent. Create a free form at
   // formspree.io and paste its endpoint here, e.g.
