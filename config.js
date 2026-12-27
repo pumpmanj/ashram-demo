@@ -14,7 +14,7 @@ window.ASHRAM = {
   accredited: false,
 
   // Fill in when ready — call buttons appear automatically.
-  phone: "",          // e.g. "(850) 555-0123"
+  phone: "(850) 222-8811",
   fax: "",            // e.g. "(850) 555-0124"
   email: "info@ashramhomecare.com",
 
